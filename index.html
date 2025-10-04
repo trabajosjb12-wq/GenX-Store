@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GenX Store</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{
+  background:#000; color:white; overflow-x:hidden; perspective:1200px; min-height:100vh; position:relative; scroll-behavior:smooth;
+}
+canvas#particles, canvas#bubbles{
+  position:fixed; top:0; left:0; width:100%; height:100%; z-index:0;
+}
+
+/* Pantalla de bienvenida dinámica */
+#intro{
+  position:fixed; top:0; left:0; width:100%; height:100%;
+  display:flex; justify-content:center; align-items:center; flex-direction:column;
+  background:#000; z-index:3000; backdrop-filter:blur(10px);
+  animation:hideIntro 1s ease 6s forwards;
+}
+#intro img{
+  width:140px; height:140px; border-radius:50%;
+  animation:spin 5s linear infinite, glowPulse 2s infinite alternate;
+  box-shadow:0 0 50px #00ff88;
+  transform-style:preserve-3d;
+}
+#intro h1{
+  margin-top:20px; font-size:2.5rem; color:#00ff88; text-shadow:0 0 25px #00ff88;
+  animation:fadeUp 1s ease forwards;
+}
+#intro p{
+  margin-top:10px; font-size:1.2rem; color:#00ff88; opacity:0.8;
+  animation:fadeUp 1.2s ease forwards;
+}
+
+@keyframes hideIntro{to{opacity:0; visibility:hidden;}}
+@keyframes spin{from{transform:rotateY(0deg);} to{transform:rotateY(360deg);}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 20px #00ff88;}50%{box-shadow:0 0 60px #00ff88;}}
+@keyframes fadeUp{from{transform:translateY(30px);opacity:0;} to{transform:translateY(0);opacity:1;}}
+
+/* Header reconstruido con fade-in y texto descriptivo */
+header{
+  text-align:center; padding:4rem 1rem 2rem; position:relative; z-index:1; opacity:0; transform:translateY(30px); transition:1s ease;
+}
+header h1{
+  font-size:3rem; background:linear-gradient(90deg,#00ff88,#00bbff);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  text-shadow:0 0 25px #00ff88;
+}
+header p{
+  margin-top:1rem; font-size:1.2rem;
+}
+header p.description{
+  max-width:900px; margin:1rem auto 0; font-size:1rem; color:#00ff88; opacity:0.9; line-height:1.5;
+}
+
+/* Botón servicios */
+.btn-services{
+  display:block; margin:2rem auto; padding:1rem 2rem; background:#001a00; color:#00ff88;
+  border:2px solid #00ff88; border-radius:10px; cursor:pointer; font-size:1.2rem;
+  text-transform:uppercase; transition:0.3s; opacity:0; transform:translateY(30px); transition:0.5s;
+}
+.btn-services:hover{background:#00ff88;color:#000; box-shadow:0 0 50px #00ff88;}
+
+/* Redes sociales */
+.socials{
+  display:flex; justify-content:center; gap:2rem; margin:2rem 0; position:relative; z-index:1; opacity:0; transform:translateY(30px);
+  transition:0.5s ease;
+}
+.socials.active{opacity:1; transform:translateY(0);}
+.socials a img{
+  width:60px; height:60px; border-radius:50%; padding:8px; background:#001a00;
+  transition:transform 0.3s, box-shadow 0.3s, filter 0.3s;
+  box-shadow:0 0 20px #00ff88;
+}
+.socials a img:hover{
+  transform:scale(1.4) rotateY(15deg) rotateX(5deg);
+  box-shadow:0 0 70px #00ff88;
+  filter: drop-shadow(0 0 20px #00ff88);
+}
+
+/* Galería 3D de imágenes */
+.gallery{
+  display:flex; justify-content:center; gap:1rem; padding:2rem; perspective:1200px; position:relative; z-index:1; opacity:0; transform:translateY(30px); transition:1s ease;
+}
+.gallery img{
+  width:200px; border-radius:20px; box-shadow:0 0 30px rgba(0,255,136,0.4);
+  transform: perspective(900px) rotateY(0deg) rotateX(0deg);
+  transition: transform 0.5s ease, box-shadow 0.5s ease, filter 0.5s ease;
+  animation:float 5s ease-in-out infinite;
+}
+.gallery img:hover{
+  transform: perspective(900px) rotateY(15deg) rotateX(5deg) scale(1.08);
+  box-shadow:0 0 80px rgba(0,255,136,0.9);
+  filter: drop-shadow(0 0 20px #00ff88);
+}
+@keyframes float{0%{transform:translateY(0) scale(1);}50%{transform:translateY(-20px) scale(1.02);}100%{transform:translateY(0) scale(1);}}
+
+footer{text-align:center; padding:1rem; font-size:0.9rem; opacity:0.8; margin-top:2rem; position:relative; z-index:1; opacity:0; transform:translateY(30px); transition:1s ease;}
+
+@media(max-width:768px){header h1{font-size:2.2rem;} header p{font-size:1rem;} .gallery img{width:150px;} .socials a img{width:50px;height:50px;}}
+@media(max-width:480px){header h1{font-size:1.8rem;} header p{font-size:0.9rem;} .gallery img{width:120px;} .socials a img{width:45px;height:45px;}}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<canvas id="bubbles"></canvas>
+
+<!-- Pantalla de bienvenida holográfica interactiva -->
+<div id="intro">
+  <canvas id="introParticles"></canvas>
+  <div id="introContent">
+    <img src="logo.jpg" alt="GenX Store Logo">
+    <h1>Bienvenido a GenX Store</h1>
+    <p>Tu aliado en Marketing Digital y Network Marketing</p>
+  </div>
+</div>
+
+<style>
+#intro{
+  position:fixed; top:0; left:0; width:100%; height:100%;
+  display:flex; justify-content:center; align-items:center; flex-direction:column;
+  background:#000; z-index:3000; overflow:hidden;
+}
+#introContent{
+  text-align:center; position:relative; z-index:2;
+  animation:introEntry 2s ease forwards;
+}
+#intro img{
+  width:140px; height:140px; border-radius:50%;
+  animation:logoFlip 3s ease-in-out infinite, glowPulse 2s infinite alternate;
+  box-shadow:0 0 50px #00ff88;
+  transform-style:preserve-3d;
+}
+#intro h1{
+  margin-top:20px; font-size:2.5rem; color:#00ff88; text-shadow:0 0 25px #00ff88;
+  animation:holoText 2s ease forwards infinite alternate;
+}
+#intro p{
+  margin-top:10px; font-size:1.2rem; color:#00ff88; opacity:0.8;
+  animation:holoText 2.5s ease forwards infinite alternate;
+}
+
+@keyframes logoFlip{
+  0%,100%{transform:rotateY(0deg);}
+  25%{transform:rotateY(180deg);}
+  50%{transform:rotateY(360deg);}
+  75%{transform:rotateY(540deg);}
+}
+@keyframes glowPulse{
+  0%,100%{box-shadow:0 0 20px #00ff88;}50%{box-shadow:0 0 60px #00ff88;}
+}
+@keyframes holoText{
+  0%{opacity:0.5; text-shadow:0 0 5px #00ff88;} 
+  50%{opacity:1; text-shadow:0 0 25px #00ff88,0 0 40px #00bbff;}
+  100%{opacity:0.5; text-shadow:0 0 5px #00ff88;}
+}
+@keyframes introEntry{
+  0%{opacity:0; transform:scale(0.5);}
+  50%{opacity:1; transform:scale(1.1);}
+  100%{opacity:1; transform:scale(1);}
+}
+
+/* Canvas sobre el intro */
+#introParticles{
+  position:absolute; top:0; left:0; width:100%; height:100%; z-index:1;
+}
+</style>
+
+<script>
+// Partículas holográficas
+const canvasIntro = document.getElementById('introParticles');
+const ctxIntro = canvasIntro.getContext('2d');
+canvasIntro.width = window.innerWidth;
+canvasIntro.height = window.innerHeight;
+
+let particlesIntro = [];
+const numParticles = 150;
+
+// Crear partículas
+for(let i=0;i<numParticles;i++){
+  particlesIntro.push({
+    x: Math.random()*canvasIntro.width,
+    y: Math.random()*canvasIntro.height,
+    r: Math.random()*3+1,
+    dx: (Math.random()-0.5)*0.5,
+    dy: (Math.random()-0.5)*0.5
+  });
+}
+
+// Animar partículas
+function animateIntroParticles(){
+  ctxIntro.clearRect(0,0,canvasIntro.width,canvasIntro.height);
+  particlesIntro.forEach(p=>{
+    p.x += p.dx; p.y += p.dy;
+    if(p.x<0||p.x>canvasIntro.width)p.dx*=-1;
+    if(p.y<0||p.y>canvasIntro.height)p.dy*=-1;
+
+    ctxIntro.beginPath();
+    ctxIntro.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctxIntro.fillStyle='rgba(0,255,136,0.7)';
+    ctxIntro.fill();
+  });
+  requestAnimationFrame(animateIntroParticles);
+}
+animateIntroParticles();
+
+// Interacción mouse para partículas
+document.addEventListener('mousemove',(e)=>{
+  particlesIntro.forEach(p=>{
+    let dx = p.x - e.clientX;
+    let dy = p.y - e.clientY;
+    let dist = Math.sqrt(dx*dx+dy*dy);
+    if(dist<100){
+      p.dx += dx*0.0005;
+      p.dy += dy*0.0005;
+    }
+  });
+});
+
+// Desaparecer intro con efecto espejo/fade
+setTimeout(()=>{
+  const intro = document.getElementById('intro');
+  intro.style.transition = "all 1s ease";
+  intro.style.transform = "rotateY(180deg) scale(0)";
+  intro.style.opacity = "0";
+  setTimeout(()=>{ intro.style.display='none'; },1000);
+},6000); // Duración total de 6s
+</script>
+
+
+<header id="mainHeader">
+  <h1 id="header-title">GenX Store</h1>
+  <p id="header-text">Marketing futurista y soluciones digitales para empresas</p>
+  <p class="description">Con nuestra experiencia en Network Marketing y estrategias digitales, conectamos tu empresa con nuevas oportunidades, clientes potenciales y un crecimiento real. Contáctanos y descubre cómo podemos potenciar tu negocio, generar afiliados y llevar tu marca al siguiente nivel.</p>
+</header>
+
+<button class="btn-services" id="btnServices">Servicios</button>
+
+<div class="socials" id="socials">
+  <a href="https://wa.me/50661322380" target="_blank"><img src="whatsapp.avif" alt="WhatsApp"></a>
+  <a href="https://instagram.com/TU_USUARIO" target="_blank"><img src="instagram.jpg" alt="Instagram"></a>
+  <a href="https://facebook.com/TU_USUARIO" target="_blank"><img src="facebook.jpg" alt="Facebook"></a>
+</div>
+
+<section class="gallery">
+  <img src="net1.jpg" alt="Networking 1" class="parallax" data-speed="5">
+  <img src="net2.jpg" alt="Networking 2" class="parallax" data-speed="4">
+  <img src="net3.jpg" alt="Networking 3" class="parallax" data-speed="6">
+  <img src="net4.jpg" alt="Networking 4" class="parallax" data-speed="5">
+</section>
+
+<footer>© 2025 GenX Store - Innovación y Networking</footer>
+
+<!-- Sonidos futuristas -->
+<audio id="soundIntro" src="holograma.mp3"></audio>
+<audio id="soundClick" src="click-futurista.mp3"></audio>
+
+<script>
+// Elementos
+const intro=document.getElementById('intro');
+const header=document.getElementById('mainHeader');
+const btn=document.getElementById('btnServices');
+const socials=document.getElementById('socials');
+const gallery=document.querySelector('.gallery');
+const footer=document.querySelector('footer');
+const soundIntro=document.getElementById('soundIntro');
+const soundClick=document.getElementById('soundClick');
+
+// Reproducir sonido holograma al cargar
+window.addEventListener('load',()=>{soundIntro.play();});
+
+// Desplegar redes sociales con sonido
+btn.addEventListener('click',()=>{soundClick.play(); socials.classList.toggle('active');});
+
+// Animaciones de entrada tras intro
+setTimeout(()=>{
+  intro.style.display='none';
+  header.style.opacity='1'; header.style.transform='translateY(0)';
+  btn.style.opacity='1'; btn.style.transform='translateY(0)';
+  gallery.style.opacity='1'; gallery.style.transform='translateY(0)';
+  footer.style.opacity='1'; footer.style.transform='translateY(0)';
+},6000);
+
+// Parallax flotante
+document.addEventListener("mousemove",(e)=>{
+  document.querySelectorAll(".parallax").forEach(img=>{
+    const speed=img.getAttribute("data-speed")||5;
+    const x=(window.innerWidth - e.pageX*speed)/100;
+    const y=(window.innerHeight - e.pageY*speed)/100;
+    img.style.transform=`translateX(${x}px) translateY(${y}px) scale(1.05)`;
+  });
+});
+
+// Partículas verdes
+const canvas=document.getElementById('particles'); const ctx=canvas.getContext('2d');
+let W,H; function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;} window.addEventListener('resize',resize); resize();
+const particles=[]; for(let i=0;i<200;i++){particles.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+1,dx:(Math.random()-0.5)*0.5,dy:(Math.random()-0.5)*0.5});}
+function animateParticles(){ ctx.clearRect(0,0,W,H); particles.forEach(p=>{p.x+=p.dx;p.y+=p.dy;if(p.x<0||p.x>W)p.dx*=-1;if(p.y<0||p.y>H)p.dy*=-1; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fillStyle='rgba(0,255,136,0.6)'; ctx.fill();}); requestAnimationFrame(animateParticles);}
+animateParticles();
+
+// Burbujas flotantes
+const canvasB=document.getElementById('bubbles'); const ctxB=canvasB.getContext('2d');
+let bubbles=[]; for(let i=0;i<100;i++){bubbles.push({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,r:Math.random()*3+2,dy:Math.random()*0.3+0.2});}
+function animateBubbles(){ ctxB.clearRect(0,0,window.innerWidth,window.innerHeight); bubbles.forEach(b=>{b.y-=b.dy;if(b.y<0)b.y=window.innerHeight; ctxB.beginPath(); ctxB.arc(b.x,b.y,b.r,0,Math.PI*2); ctxB.fillStyle='rgba(0,255,136,0.3)'; ctxB.fill();}); requestAnimationFrame(animateBubbles);}
+animateBubbles();
+</script>
+</body>
+</html>
